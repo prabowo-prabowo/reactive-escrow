@@ -125,7 +125,7 @@ contract ReactiveEscrowIntegrationTest is Test {
         // 5. the callback is requested with the placeholder sender address(0)
         (, address recipient, uint64 gasLimit, bytes memory payload) = sys.callbacks(0);
         assertEq(recipient, address(escrow));
-        assertEq(gasLimit, 200_000);
+        assertEq(gasLimit, 500_000);
         assertEq(payload, abi.encodeWithSelector(ReactiveEscrow.release.selector, address(0), id));
 
         // 6. proxy executes it (sender overwritten with the watcher address) -> worker is paid

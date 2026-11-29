@@ -143,7 +143,7 @@ contract ReactiveEscrowWatcherTest is Test {
         (uint256 chainId, address recipient, uint64 gasLimit, bytes memory payload) = sys.callbacks(0);
         assertEq(chainId, ReactiveConstants.BASE_SEPOLIA_CHAIN_ID);
         assertEq(recipient, escrowAddr);
-        assertEq(gasLimit, 200_000);
+        assertEq(gasLimit, 500_000);
         assertEq(payload, abi.encodeWithSelector(ReactiveEscrow.release.selector, address(0), uint256(0)));
         // a third vote does NOT request a duplicate callback
         sys.trigger(address(watcher), _votedLog(0, arbiter, true));
@@ -174,7 +174,7 @@ contract ReactiveEscrowWatcherTest is Test {
         (uint256 chainId, address recipient, uint64 gasLimit, bytes memory payload) = sys.callbacks(0);
         assertEq(chainId, ReactiveConstants.BASE_SEPOLIA_CHAIN_ID);
         assertEq(recipient, escrowAddr);
-        assertEq(gasLimit, 200_000);
+        assertEq(gasLimit, 500_000);
         assertEq(payload, abi.encodeWithSelector(ReactiveEscrow.refund.selector, address(0), uint256(0)));
         // a second tick does NOT re-request (refundRequested flag)
         sys.trigger(address(watcher), _cronLog());

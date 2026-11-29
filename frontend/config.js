@@ -7,15 +7,15 @@ window.REACTIVE_ESCROW_CONFIG = {
     chainIdHex: "0x14a34",
     rpcUrl: "https://sepolia.base.org",
     explorer: "https://sepolia.basescan.org",
-    escrow: "",    // ReactiveEscrow address (Base Sepolia) — fill after deploy
-    mockUsdc: "",  // MockUSDC address (Base Sepolia) — fill after deploy
+    escrow: "0x5FF543fFd9B7a9482E4733Bc76eA6A9709433EE4",    // ReactiveEscrow address (Base Sepolia) — fill after deploy
+    mockUsdc: "0x458fdCaAE9B36F498baDB4E5A271bbfAc18b9454",  // MockUSDC address (Base Sepolia) — fill after deploy
     callbackProxy: "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
   },
   lasna: {
     chainId: 5318007,
     rpcUrl: "https://lasna-rpc.rnk.dev/",
     explorer: "https://lasna.reactscan.net",
-    watcher: "",   // ReactiveEscrowWatcher address (Lasna) — fill after deploy
+    watcher: "0xEeC160Aba2037a762C8E29C231EE85828777bFFe",   // ReactiveEscrowWatcher address (Lasna) — fill after deploy
     systemContract: "0x8888888888888888888888888888888888888888",
   },
 };

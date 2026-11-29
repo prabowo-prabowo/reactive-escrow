@@ -109,7 +109,41 @@ mainnet-balance check; or Google Cloud Sepolia faucet — Google sign-in, then s
 ETH to the Reactive faucet contract for lREACT and bridge to Base Sepolia for gas).
 Once the deployer has ~0.01 Base Sepolia ETH, run §1–§4 above — everything else is ready.
 
-## 7. Submission (DoraHacks — parent's job, needs a browser)
+## 8. Callback gas — CRITICAL FIX (29 Nov 2026, verified on-chain)
+
+**The default `callbackGasLimit` of 200,000 is TOO LOW and silently breaks
+auto-settle.** The Base Sepolia callback proxy withholds gas for its own
+accounting/payment settlement (its `_extraGas()` is 80,000 plus a payment
+budget) before forwarding gas to the recipient, and `release()` alone needs
+~71,464 gas (measured with `cast estimate`). With a 200k limit the delivery
+failed with `InsufficientGas` BEFORE `release()` ran: the proxy emitted
+`CallbackFailure` (topic `0xc8313f69…`) and still charged the fee (~0.00000073
+ETH per attempt) from the escrow's reserves. The watcher still showed
+`releaseRequested=true`, so it never retried on its own.
+
+**Evidence (29 Nov 2026):**
+- Escrow #0: watcher fired `ReleaseRequested` (Lasna tx
+  `0x705813a2…`), relayer delivered a callback, proxy emitted
+  `CallbackFailure`, escrow stayed Open — finished via manual `settle()`
+  (`0x537d39d0…`, 66,767 gas).
+- Escrow #1, first attempt (200k): same — relayer tx
+  `0x15b0d3ac…` (block 65244098, 5 blocks after the 2nd vote),
+  `CallbackFailure`, escrow stayed Open.
+- **Fix:** `setCallbackGasLimit(500000)` on the watcher (Lasna tx
+  `0x97222dab…`), `resetRequestFlags(1)` (`0x08a65e06…`), arbiter re-voted
+  (`0x08a95fb3…`). The relayer delivered the callback 3 blocks later and
+  **escrow #1 auto-settled: callback tx
+  `0xca080f45cacecde834a0290bdd60fc32d98339a16c0c05617b91b00df8ff28b3`
+  (block 65247243, 105,694 gas), Transfer of 100 MockUSDC to the worker +
+  `Settled(1, Released)` — NO `CallbackFailure`.**
+- The source default is now 500,000 (`src/ReactiveEscrowWatcher.sol`) and
+  the 3 tests asserting 200k were updated; `forge test` is 32/32 green.
+- The on-chain watcher already runs at 500,000 — no redeploy needed.
+- If a callback ever fails again, diagnose with the proxy's `CallbackFailure`
+  event and the fee parameters (`_extraGas()`, `_gasPriceCoeffPer1000()` on
+  the proxy); `resetRequestFlags(id)` + a fresh vote re-triggers a request.
+
+## 9. Submission (DoraHacks — parent's job, needs a browser)
 
 - Event: Reactive Omni Buildathon — https://dorahacks.io/hackathon/reactive-omni-buildathon/detail
 - Track: **Set It and Forget It**. Deadline: **6 Dec 2026 03:00 WIB** (5 Dec 20:00 UTC).

@@ -37,7 +37,15 @@ contract ReactiveEscrowWatcher is AbstractReactive {
     address public escrow;
     bool public paused;
     bool public cronSubscribed;
-    uint256 public callbackGasLimit = 200_000;
+    /// @notice Callback gas for release()/refund(). MUST be >= 500_000.
+    /// @dev 200_000 (the original default) is NOT enough: the Base Sepolia
+    /// callback proxy withholds ~80k extraGas + a payment-settlement budget
+    /// from the limit before forwarding gas to the recipient, and release()
+    /// alone needs ~71.5k gas. With a 200k limit the delivery failed with
+    /// InsufficientGas (proxy emitted CallbackFailure, fee still charged)
+    /// on BOTH escrow #0 and escrow #1 (verified 29 Nov 2026). 500k works:
+    /// escrow #1 auto-settled via callback tx 0xca080f45... (105,694 gas used).
+    uint256 public callbackGasLimit = 500_000;
 
     struct Tracked {
         address client;
