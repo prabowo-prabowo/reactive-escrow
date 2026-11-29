@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReactiveEscrow — auto-settling escrow (Reactive Omni)</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+  p.sub { color: #94a3b8; margin: 0 0 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin: 12px 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  label { display: block; font-size: 13px; color: #94a3b8; margin: 10px 0 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: #334155; }
+  button.warn { background: #b45309; }
+  button.ok { background: #15803d; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.pending { background: #713f12; color: #fde68a; }
+  .pill.release { background: #14532d; color: #bbf7d0; }
+  .pill.refund { background: #7f1d1d; color: #fecaca; }
+  .pill.settled { background: #1e3a5f; color: #bfdbfe; }
+  .muted { color: #94a3b8; font-size: 13px; }
+  .addr { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #334155; vertical-align: top; }
+  th { color: #94a3b8; font-weight: 600; }
+  #log { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 12px; min-height: 120px; max-height: 260px; overflow: auto; }
+  .kv { display: grid; grid-template-columns: 180px 1fr; gap: 4px 12px; font-size: 13px; }
+  .kv b { color: #94a3b8; font-weight: 600; }
+  a { color: #60a5fa; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ReactiveEscrow</h1>
+  <p class="sub">Auto-settling escrow, powered by Reactive Network (Omni) — Lasna watcher settles Base Sepolia escrows automatically. Track: <b>Set It and Forget It</b> · Reactive Omni Buildathon.</p>
+
+  <div class="card">
+    <div class="row">
+      <button id="connectBtn">Connect wallet (Base Sepolia)</button>
+      <span id="accountLine" class="muted">Not connected.</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="mintBtn" class="ghost" disabled>Mint 1,000 mUSDC to me</button>
+      <span id="balanceLine" class="muted"></span>
+    </div>
+    <p class="muted" style="margin:12px 0 0">Demo token: MockUSDC (6 decimals). The watcher on Lasna watches the escrow on Base Sepolia and calls <span class="mono">release()</span>/<span class="mono">refund()</span> via callback. Manual <span class="mono">settle()</span> is the fallback if the reactive path is down.</p>
+  </div>
+
+  <h2>Create escrow</h2>
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label>Worker address</label>
+        <input id="workerInput" placeholder="0x…">
+      </div>
+      <div>
+        <label>Arbiter address</label>
+        <input id="arbiterInput" placeholder="0x…">
+      </div>
+      <div>
+        <label>Amount (mUSDC)</label>
+        <input id="amountInput" type="number" min="1" step="1" value="100">
+      </div>
+      <div>
+        <label>Deadline (hours, 1–255)</label>
+        <input id="deadlineInput" type="number" min="1" max="255" step="1" value="24">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="createBtn" disabled>Create escrow (approve + create)</button>
+      <span class="muted">Client = connected wallet. Funds lock in the escrow contract.</span>
+    </div>
+  </div>
+
+  <h2>Escrows</h2>
+  <div id="escrowList"><p class="muted">Connect a wallet to load escrows.</p></div>
+  <div class="row"><button id="refreshBtn" class="ghost">Refresh</button></div>
+
+  <h2>Watcher (Lasna)</h2>
+  <div class="card"><div class="kv" id="watcherBox"><span class="muted">Loading…</span></div></div>
+
+  <h2>Activity log</h2>
+  <div id="log"></div>
+
+  <p class="muted" style="margin-top:24px">Decision rule: <b>RELEASE</b> = 2-of-3 votes say release AND delivered · <b>REFUND</b> = deadline passed AND not delivered · else <b>PENDING</b>. Un-cast votes count as refund, so release needs 2 explicit release votes. Contracts are testnet-only demo code (MockUSDC, no real value).</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
