@@ -52,7 +52,7 @@ contract ReactiveEscrowTest is Test {
         assertEq(token.balanceOf(address(escrow)), AMOUNT);
         assertEq(token.balanceOf(client), 900e6);
         assertEq(escrow.nextId(), 1);
-        (address c, address w, address a, , uint256 amt, uint256 dl, , , , , , , , , , ) = escrow.escrows(id);
+        (address c, address w, address a,, uint256 amt, uint256 dl,,,,,,,,,,) = escrow.escrows(id);
         assertEq(c, client);
         assertEq(w, worker);
         assertEq(a, arbiter);

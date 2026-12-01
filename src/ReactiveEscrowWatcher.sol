@@ -25,14 +25,10 @@ import "./ReactiveEscrow.sol";
 ///   Voted(uint256,address,bool)
 ///   Settled(uint256,uint8)   (enum Outcome is uint8 in the signature)
 contract ReactiveEscrowWatcher is AbstractReactive {
-    uint256 public constant TOPIC_ESCROW_CREATED =
-        0x8fa9a8e008d0660af03c7144460d4b27b4de83b4572a42d5e35c61d40814e806;
-    uint256 public constant TOPIC_DELIVERED =
-        0x9d8742de7f296be98449d09f24fc03df2faccaa4d84bf7456f4f6429caa53b52;
-    uint256 public constant TOPIC_VOTED =
-        0xf2913dbe661ee2acc4a046d8fbcdc792373bda34c41c6086484b5345e5785e5f;
-    uint256 public constant TOPIC_SETTLED =
-        0xf39b12dab1e296d5c5311ee414744ffe9fd484ce1958152953a2e1cdf427c8f1;
+    uint256 public constant TOPIC_ESCROW_CREATED = 0x8fa9a8e008d0660af03c7144460d4b27b4de83b4572a42d5e35c61d40814e806;
+    uint256 public constant TOPIC_DELIVERED = 0x9d8742de7f296be98449d09f24fc03df2faccaa4d84bf7456f4f6429caa53b52;
+    uint256 public constant TOPIC_VOTED = 0xf2913dbe661ee2acc4a046d8fbcdc792373bda34c41c6086484b5345e5785e5f;
+    uint256 public constant TOPIC_SETTLED = 0xf39b12dab1e296d5c5311ee414744ffe9fd484ce1958152953a2e1cdf427c8f1;
 
     address public escrow;
     bool public paused;
@@ -223,10 +219,8 @@ contract ReactiveEscrowWatcher is AbstractReactive {
         uint256 id = log.topic1;
         // topic2 = client, topic3 = worker (both indexed).
         // data = abi.encode(arbiter, token, amount, deadlineHours, createdAt).
-        (address arbiter, , , uint256 deadlineHours, uint256 createdAt) = abi.decode(
-            log.data,
-            (address, address, uint256, uint256, uint256)
-        );
+        (address arbiter,,, uint256 deadlineHours, uint256 createdAt) =
+            abi.decode(log.data, (address, address, uint256, uint256, uint256));
         Tracked storage t = tracked[id];
         t.client = address(uint160(log.topic2));
         t.worker = address(uint160(log.topic3));

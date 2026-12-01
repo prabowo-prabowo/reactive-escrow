@@ -39,28 +39,25 @@ contract ReactiveEscrowIntegrationTest is Test {
         token.mint(client, 1000e6);
     }
 
-    function _log(
-        uint256 topic0,
-        uint256 topic1,
-        uint256 topic2,
-        uint256 topic3,
-        bytes memory data
-    ) internal view returns (LogRecord memory) {
-        return
-            LogRecord({
-                chainId: ReactiveConstants.BASE_SEPOLIA_CHAIN_ID,
-                contractAddress: address(escrow),
-                topic0: topic0,
-                topic1: topic1,
-                topic2: topic2,
-                topic3: topic3,
-                data: data,
-                blockNumber: 1,
-                opCode: 0,
-                blockHash: 0,
-                txHash: 0,
-                logIndex: 0
-            });
+    function _log(uint256 topic0, uint256 topic1, uint256 topic2, uint256 topic3, bytes memory data)
+        internal
+        view
+        returns (LogRecord memory)
+    {
+        return LogRecord({
+            chainId: ReactiveConstants.BASE_SEPOLIA_CHAIN_ID,
+            contractAddress: address(escrow),
+            topic0: topic0,
+            topic1: topic1,
+            topic2: topic2,
+            topic3: topic3,
+            data: data,
+            blockNumber: 1,
+            opCode: 0,
+            blockHash: 0,
+            txHash: 0,
+            logIndex: 0
+        });
     }
 
     function _deliverLog(LogRecord memory log) internal {
@@ -70,7 +67,7 @@ contract ReactiveEscrowIntegrationTest is Test {
     /// @notice Simulate Reactive overwriting the payload's first arg slot with
     /// the watcher address, then the proxy executing the callback.
     function _executeCallback(uint256 index) internal returns (bool) {
-        (, address recipient, , bytes memory payload) = sys.callbacks(index);
+        (, address recipient,, bytes memory payload) = sys.callbacks(index);
         bytes4 selector = bytes4(payload);
         // decode the escrow id from the payload's second arg slot
         (, uint256 id) = abi.decode(_argsSlice(payload), (address, uint256));
@@ -136,7 +133,7 @@ contract ReactiveEscrowIntegrationTest is Test {
 
         // 7. system delivers Settled -> watcher marks it settled
         _deliverLog(_log(watcher.TOPIC_SETTLED(), id, 0, 0, abi.encode(uint8(1)))); // Outcome.Released
-        (, , , bool settled) = _tracked(id);
+        (,,, bool settled) = _tracked(id);
         assertTrue(settled);
     }
 
@@ -173,7 +170,7 @@ contract ReactiveEscrowIntegrationTest is Test {
         });
         sys.trigger(address(watcher), cron);
         assertEq(sys.callbackCount(), 1);
-        (, , , bytes memory payload) = sys.callbacks(0);
+        (,,, bytes memory payload) = sys.callbacks(0);
         assertEq(payload, abi.encodeWithSelector(ReactiveEscrow.refund.selector, address(0), id));
         uint256 before = token.balanceOf(client);
         assertTrue(_executeCallback(0));
@@ -198,9 +195,11 @@ contract ReactiveEscrowIntegrationTest is Test {
         assertEq(token.balanceOf(worker), before + AMOUNT);
     }
 
-    function _tracked(
-        uint256 id
-    ) internal view returns (bool delivered, bool releaseRequested, bool refundRequested, bool settled) {
-        (, , , , , delivered, , , , releaseRequested, refundRequested, settled) = watcher.tracked(id);
+    function _tracked(uint256 id)
+        internal
+        view
+        returns (bool delivered, bool releaseRequested, bool refundRequested, bool settled)
+    {
+        (,,,,, delivered,,,, releaseRequested, refundRequested, settled) = watcher.tracked(id);
     }
 }

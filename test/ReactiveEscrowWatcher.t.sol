@@ -34,26 +34,28 @@ contract ReactiveEscrowWatcherTest is Test {
         uint256 topic3,
         bytes memory data
     ) internal pure returns (LogRecord memory) {
-        return
-            LogRecord({
-                chainId: ReactiveConstants.BASE_SEPOLIA_CHAIN_ID,
-                contractAddress: contractAddr,
-                topic0: topic0,
-                topic1: topic1,
-                topic2: topic2,
-                topic3: topic3,
-                data: data,
-                blockNumber: 1,
-                opCode: 0,
-                blockHash: 0,
-                txHash: 0,
-                logIndex: 0
-            });
+        return LogRecord({
+            chainId: ReactiveConstants.BASE_SEPOLIA_CHAIN_ID,
+            contractAddress: contractAddr,
+            topic0: topic0,
+            topic1: topic1,
+            topic2: topic2,
+            topic3: topic3,
+            data: data,
+            blockNumber: 1,
+            opCode: 0,
+            blockHash: 0,
+            txHash: 0,
+            logIndex: 0
+        });
     }
 
     function _createdLog(uint256 id, uint256 createdAt) internal view returns (LogRecord memory) {
         bytes memory data = abi.encode(arbiter, token, AMOUNT, DEADLINE_HOURS, createdAt);
-        return _log(watcher.TOPIC_ESCROW_CREATED(), escrowAddr, id, uint256(uint160(client)), uint256(uint160(worker)), data);
+        return
+            _log(
+                watcher.TOPIC_ESCROW_CREATED(), escrowAddr, id, uint256(uint160(client)), uint256(uint160(worker)), data
+            );
     }
 
     function _deliveredLog(uint256 id) internal view returns (LogRecord memory) {
@@ -69,28 +71,29 @@ contract ReactiveEscrowWatcherTest is Test {
     }
 
     function _cronLog() internal view returns (LogRecord memory) {
-        return
-            LogRecord({
-                chainId: block.chainid,
-                contractAddress: address(sys),
-                topic0: ReactiveConstants.CRON_TOPIC_1000,
-                topic1: 0,
-                topic2: 0,
-                topic3: 0,
-                data: abi.encode(uint256(1000)),
-                blockNumber: 1000,
-                opCode: 0,
-                blockHash: 0,
-                txHash: 0,
-                logIndex: 0
-            });
+        return LogRecord({
+            chainId: block.chainid,
+            contractAddress: address(sys),
+            topic0: ReactiveConstants.CRON_TOPIC_1000,
+            topic1: 0,
+            topic2: 0,
+            topic3: 0,
+            data: abi.encode(uint256(1000)),
+            blockNumber: 1000,
+            opCode: 0,
+            blockHash: 0,
+            txHash: 0,
+            logIndex: 0
+        });
     }
 
     /// @notice Read the watcher's tracked flags for an escrow.
-    function _tracked(
-        uint256 id
-    ) internal view returns (bool delivered, bool releaseRequested, bool refundRequested, bool settled) {
-        (, , , , , delivered, , , , releaseRequested, refundRequested, settled) = watcher.tracked(id);
+    function _tracked(uint256 id)
+        internal
+        view
+        returns (bool delivered, bool releaseRequested, bool refundRequested, bool settled)
+    {
+        (,,,,, delivered,,,, releaseRequested, refundRequested, settled) = watcher.tracked(id);
     }
 
     function testConstructorSubscribesCron() public view {
@@ -101,7 +104,9 @@ contract ReactiveEscrowWatcherTest is Test {
     function testSetEscrowSubscribesToEvents() public {
         watcher.setEscrow(escrowAddr);
         assertEq(watcher.escrow(), escrowAddr);
-        assertTrue(sys.hasSubscription(ReactiveConstants.BASE_SEPOLIA_CHAIN_ID, escrowAddr, watcher.TOPIC_ESCROW_CREATED()));
+        assertTrue(
+            sys.hasSubscription(ReactiveConstants.BASE_SEPOLIA_CHAIN_ID, escrowAddr, watcher.TOPIC_ESCROW_CREATED())
+        );
         assertTrue(sys.hasSubscription(ReactiveConstants.BASE_SEPOLIA_CHAIN_ID, escrowAddr, watcher.TOPIC_DELIVERED()));
         assertTrue(sys.hasSubscription(ReactiveConstants.BASE_SEPOLIA_CHAIN_ID, escrowAddr, watcher.TOPIC_VOTED()));
         assertTrue(sys.hasSubscription(ReactiveConstants.BASE_SEPOLIA_CHAIN_ID, escrowAddr, watcher.TOPIC_SETTLED()));
@@ -197,7 +202,7 @@ contract ReactiveEscrowWatcherTest is Test {
         sys.trigger(address(watcher), _createdLog(0, createdAt));
         // simulate the escrow settling (e.g. via manual settle) and the event arriving
         sys.trigger(address(watcher), _settledLog(0, 1)); // Outcome.Released
-        (, , , bool settled) = _tracked(0);
+        (,,, bool settled) = _tracked(0);
         assertTrue(settled);
         vm.warp(createdAt + 200 hours);
         sys.trigger(address(watcher), _cronLog());
@@ -234,7 +239,7 @@ contract ReactiveEscrowWatcherTest is Test {
         watcher.setEscrow(escrowAddr);
         uint256 createdAt = block.timestamp;
         watcher.registerEscrow(7, client, worker, arbiter, DEADLINE_HOURS, createdAt, true, true, true, false);
-        (bool delivered, bool releaseRequested, , ) = _tracked(7);
+        (bool delivered, bool releaseRequested,,) = _tracked(7);
         assertTrue(delivered);
         assertFalse(releaseRequested);
         // a vote event arriving later still triggers the release

@@ -62,12 +62,8 @@ contract MockSystemContract is ISystemContract {
         for (uint256 i = 0; i < subscriptions.length; i++) {
             Subscription storage s = subscriptions[i];
             if (
-                s.chainId == chainId &&
-                s._contract == _contract &&
-                s.topic0 == topic0 &&
-                s.topic1 == topic1 &&
-                s.topic2 == topic2 &&
-                s.topic3 == topic3
+                s.chainId == chainId && s._contract == _contract && s.topic0 == topic0 && s.topic1 == topic1
+                    && s.topic2 == topic2 && s.topic3 == topic3
             ) {
                 subscriptions[i] = subscriptions[subscriptions.length - 1];
                 subscriptions.pop();
@@ -88,11 +84,7 @@ contract MockSystemContract is ISystemContract {
         return callbacks.length;
     }
 
-    function hasSubscription(
-        uint256 chainId,
-        address _contract,
-        uint256 topic0
-    ) external view returns (bool) {
+    function hasSubscription(uint256 chainId, address _contract, uint256 topic0) external view returns (bool) {
         for (uint256 i = 0; i < subscriptions.length; i++) {
             Subscription storage s = subscriptions[i];
             if (s.chainId == chainId && s._contract == _contract && s.topic0 == topic0) return true;

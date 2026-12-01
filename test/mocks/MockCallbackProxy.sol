@@ -31,7 +31,7 @@ contract MockCallbackProxy {
 
     /// @notice Execute a callback payload on the recipient. Returns success.
     function deliver(address recipient, bytes calldata payload) external returns (bool) {
-        (bool ok, ) = recipient.call(payload);
+        (bool ok,) = recipient.call(payload);
         emit CallbackDelivered(recipient, payload, ok);
         return ok;
     }

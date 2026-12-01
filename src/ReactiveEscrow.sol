@@ -72,13 +72,10 @@ contract ReactiveEscrow is AbstractCallback {
     constructor(address callbackProxy_, address callbackSender_) AbstractCallback(callbackProxy_, callbackSender_) {}
 
     /// @notice Client locks `amount` of `token` for `worker`. Deadline in hours (1-255).
-    function createEscrow(
-        address worker,
-        address arbiter,
-        address token,
-        uint256 amount,
-        uint256 deadlineHours
-    ) external returns (uint256 id) {
+    function createEscrow(address worker, address arbiter, address token, uint256 amount, uint256 deadlineHours)
+        external
+        returns (uint256 id)
+    {
         require(worker != address(0) && arbiter != address(0) && token != address(0), "zero address");
         require(amount > 0, "zero amount");
         require(deadlineHours >= 1 && deadlineHours <= 255, "deadline 1-255h");

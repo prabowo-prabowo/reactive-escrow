@@ -46,7 +46,7 @@ abstract contract AbstractPayer is IPayer {
     function _send(address payable to, uint256 amount) internal {
         require(address(this).balance >= amount, "insufficient funds");
         if (amount > 0) {
-            (bool ok, ) = to.call{value: amount}("");
+            (bool ok,) = to.call{value: amount}("");
             require(ok, "transfer failed");
         }
     }

@@ -14,10 +14,8 @@ import "../src/reactive/ReactiveConstants.sol";
 contract DeployWatcher is Script {
     function run() external {
         vm.startBroadcast();
-        ReactiveEscrowWatcher watcher = new ReactiveEscrowWatcher(
-            ReactiveConstants.SYSTEM,
-            ReactiveConstants.LEGACY_SYSTEM
-        );
+        ReactiveEscrowWatcher watcher =
+            new ReactiveEscrowWatcher(ReactiveConstants.SYSTEM, ReactiveConstants.LEGACY_SYSTEM);
         vm.stopBroadcast();
         console2.log("ReactiveEscrowWatcher:", address(watcher));
     }
